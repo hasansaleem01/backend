@@ -4,7 +4,7 @@ import {User} from "../models/user.models.js"
 import {uploadonCloudinary} from "../utils/cloudinary.js"
 import {ApiResponse} from "../utils/ApiResponse.js"
 import jwt  from "jsonwebtoken"
-const generateAccessandRefreshToken = async(userId){
+const generateAccessandRefreshToken = async(userId) {
   try {
     const user = await User.findById(userId)
     const accessToken = user.generateAccessToken()
@@ -317,6 +317,129 @@ const updateUserCoverImage = asyncHandler(async(req,res) => {
   )
 })
 
+const getUserCahnnelProfile = asyncHandler(async(req,res) => {
+
+  const{username} =req.params
+
+  if(!username?.trim()){
+    throw new ApiError(400, "username is missing")
+  }
+
+  const channel = await User.aggregate([
+    {
+      $match: {
+        username : username?.toLowerCase()
+      }
+    },
+    {
+      $lookup: {
+        from : "subscriptions",
+        localField: "_id",
+        foreignField: "channel",
+        as: "subscribers"
+      }
+    },
+    {
+      $lookup: {
+        from : "subscriptions",
+        localField: "_id",
+        foreignField: "subscribers",
+        as: "subscribedTo"
+      }
+    },
+    {
+      $addFields: {
+        subscribersCount: {
+          $size:  "$subscribers"       
+        },
+          channelsSubscribedToCount:{
+            $size: "$subscribedTo"
+          },
+          isSubscribed : {
+            $cond:{
+              if: {$in: [req.user?._id, "$subscribers.subscriber"]},
+              then: true,
+              else:false
+            }
+          }
+      }
+
+    },
+    {
+      $project: {
+        fullName : 1,
+        username : 1,
+        subscribersCount : 1,
+        channelsSubscribed : 1,
+        isSubscribed : 1,
+        avatar : 1,
+      }
+    }
+
+  ])
+if(!channel?.length){
+  throw new ApiError(404, "channel does not exist")
+}
+return res
+.status(200)
+.json(
+  new ApiResponse(200, "cahnnel fetched successfully")
+)
+})
+
+const getWatchHistory = asyncHandler(async(req,res) => {
+  const user = await User.aggregate([
+    {
+      $match: {
+        _id: new mongoose.Types.ObjectId(req.user._id)
+      }
+    },
+    {
+    $lookup: {
+      from: "videos",
+      localField: "watchHIstory",
+      foreignField: "_id",
+      as: "watchHistory",
+      pipeline:[
+{
+  $lookup:{
+    from : "users",
+    localField: "owner",
+    foreignField: "_id",
+    as: "owner",
+    pipeline: [
+      {
+        $project: {
+          fullName: 1,
+          username : 1,
+          avatar: 1
+        }
+      }
+    ]
+    }
+},
+{
+  $addFields:{
+    owner:{
+      $first: "$owner"
+    }
+  }
+}
+      ]
+    }
+  }
+  ])
+  return res
+  .status(200)
+  .json(
+    new ApiResponse(
+      200,
+      user[0].watchHistory,
+      "watch history fetched"
+    )
+  )
+})
+
 
 export {
     registerUser,
@@ -326,6 +449,8 @@ export {
     changeCurrentPassword,
     getCurrentUser,
     updateAccountDetails,
-    updateUserAvatar 
+    updateUserAvatar ,
+    getUserCahnnelProfile,
+    getWatchHistory
 
 }
