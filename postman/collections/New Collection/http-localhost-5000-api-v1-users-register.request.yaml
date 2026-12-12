@@ -1,0 +1,13 @@
+$kind: http-request
+name: http://localhost:5000/api/v1/users/register
+description: ""
+url: http://localhost:5000/api/v1/users/logout
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "email": "something@example.com",
+      "password": "password123"
+    }
+order: 1742615861814344

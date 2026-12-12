@@ -17,7 +17,10 @@ try {
    console.log("file is uploaded on cloudinary", response.url);
    return response;
 } catch (error) {
-  fs.unlinkSync(localFilePath) // remove the locally saved temporrary saved files as the upload operation gets failed
+  if (localFilePath && fs.existsSync(localFilePath)) {
+    fs.unlinkSync(localFilePath) // remove the locally saved temporary file as the upload operation failed
+  }
+  return null
 }
 }
 export { uploadonCloudinary };

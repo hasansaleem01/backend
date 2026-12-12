@@ -13,5 +13,5 @@ const subscriptionSchema = new Schema({
 
 
 
-export const Subscription = mongoose.model("Subscription",suubscriptionSchema)
+export const Subscription = mongoose.model("Subscription", subscriptionSchema)
 
