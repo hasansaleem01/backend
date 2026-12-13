@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser"
 const app = express()
 
 app.use(cors({
-    origin: process.env.CORS_ORIGIN,
+    origin: process.env.CORS_ORIGIN === "*" ? true : process.env.CORS_ORIGIN || true,
     credentials: true
 }))
 
@@ -35,5 +35,15 @@ app.use("/api/v1/comments", commentRouter)
 app.use("/api/v1/likes", likeRouter)
 app.use("/api/v1/playlist", playlistRouter)
 app.use("/api/v1/dashboard", dashboardRouter)
+
+app.use((err, req, res, next) => {
+    const statusCode = err?.statusCode || 500
+    return res.status(statusCode).json({
+        statusCode,
+        message: err?.message || "Something went wrong",
+        success: false,
+        errors: err?.errors || []
+    })
+})
 
 export{ app }
