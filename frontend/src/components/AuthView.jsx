@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { authApi } from "../api/client.js"
+import { prepareSignupImages } from "../signupImages.js"
 
 export default function AuthView({ onLoginSuccess, notify }) {
   const [mode, setMode] = useState("login")
@@ -51,9 +52,10 @@ export default function AuthView({ onLoginSuccess, notify }) {
       formData.append("username", username.trim())
       formData.append("email", email.trim())
       formData.append("password", password)
-      formData.append("avatar", avatar)
-      if (coverImage) {
-        formData.append("coverImage", coverImage)
+      const [avatarFile, coverFile] = await prepareSignupImages(avatar, coverImage)
+      formData.append("avatar", avatarFile)
+      if (coverFile) {
+        formData.append("coverImage", coverFile)
       }
       await authApi.register(formData)
       notify("Account created. Please sign in.", "success")
@@ -61,7 +63,13 @@ export default function AuthView({ onLoginSuccess, notify }) {
       setLoginPassword("")
       setMode("login")
     } catch (err) {
-      setError(err.message)
+      if (err.status === 413) {
+        setError("Signup request too large. Try smaller images or remove the cover image.")
+      } else if (err.status === 504 || err.status === 408) {
+        setError("Signup timed out. Try signing in before submitting again.")
+      } else {
+        setError(err.message)
+      }
     } finally {
       setLoading(false)
     }

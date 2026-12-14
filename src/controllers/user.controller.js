@@ -64,8 +64,10 @@ if (Array.isArray(coverImageFiles) && coverImageFiles.length > 0) {
   coverImageLocalPath = coverImageFiles[0]?.path;
 }
 
-const avatar = await uploadonCloudinary(avatarLocalPath)
-const coverImage = coverImageLocalPath ? await uploadonCloudinary(coverImageLocalPath) : null
+const [avatar, coverImage] = await Promise.all([
+    uploadonCloudinary(avatarLocalPath),
+    coverImageLocalPath ? uploadonCloudinary(coverImageLocalPath) : null
+])
 
 if(!avatar){
     throw new ApiError(400, "Avatar file is required")
