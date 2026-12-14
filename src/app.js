@@ -1,3 +1,5 @@
+import "dotenv/config"
+import connectDB from "./db/index.js"
 import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
@@ -27,6 +29,14 @@ import dashboardRouter from "./routes/dashboard.routes.js"
 
 //routes declaration
 app.use("/api/v1/healthcheck", healthcheckRouter)
+app.use("/api/v1", async (req, res, next) => {
+    try {
+        await connectDB()
+        next()
+    } catch {
+        res.status(503).json({ success: false, message: "Database unavailable" })
+    }
+})
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/tweets", tweetRouter)
 app.use("/api/v1/subscriptions", subscriptionRouter)
@@ -46,4 +56,5 @@ app.use((err, req, res, next) => {
     })
 })
 
-export{ app }
+export { app }
+export default app

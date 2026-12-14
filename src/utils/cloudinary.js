@@ -1,26 +1,21 @@
-import {v2 as cloudinary } from "cloudinary"   
-import fs from "fs";
+import { v2 as cloudinary } from "cloudinary"
+import { unlink } from "node:fs/promises"
 
-cloudinary.config({ 
-  cloud_name: 'hrsjpepc', 
-  api_key: '947133175781788', 
-  api_secret: 'mcQ2IkknCUhbBvF7NbS7NSamadI'
-});
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY || process.env.CLOUDIANRY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+})
+
 const uploadonCloudinary = async (localFilePath) => {
-try {
-   if(!localFilePath) return null
-   //upload files 
-   const response = await cloudinary.uploader.upload(localFilePath,{
-    resource_type: "auto"
-   })
-   // file has been uploaded successfully
-   console.log("file is uploaded on cloudinary", response.url);
-   return response;
-} catch (error) {
-  if (localFilePath && fs.existsSync(localFilePath)) {
-    fs.unlinkSync(localFilePath) // remove the locally saved temporary file as the upload operation failed
+  if (!localFilePath) return null
+  try {
+    return await cloudinary.uploader.upload(localFilePath, { resource_type: "auto" })
+  } catch {
+    return null
+  } finally {
+    await unlink(localFilePath).catch(() => {})
   }
-  return null
 }
-}
-export { uploadonCloudinary };
+
+export { uploadonCloudinary }

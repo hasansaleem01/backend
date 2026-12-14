@@ -1,16 +1,11 @@
-import mongoose from "mongoose";
+import mongoose from "mongoose"
 
-const connectDB = async () => {
-    try {
-        // 1. Ensure you store the resolved value in connectionInstance
-        const connectionInstance = await mongoose.connect(`${process.env.MONGODB_URL}`);
+let pending
 
-        // 2. Now connectionInstance is defined and accessible
-        console.log(`\n MongoDB connected !! DB HOST: ${connectionInstance.connection.host}`);
-    } catch (error) {
-        console.log("MONGODB connection error", error);
-        process.exit(1);
-    }
-};
-
-export default connectDB;
+export default async function connectDB() {
+    if (mongoose.connection.readyState === 1) return
+    pending ??= mongoose.connect(process.env.MONGODB_URL).finally(() => {
+        pending = undefined
+    })
+    await pending
+}
