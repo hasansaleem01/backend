@@ -80,7 +80,7 @@ export default function AuthView({ onLoginSuccess, notify }) {
       <div className="auth-card">
         <div>
           <h1 className="page-title">Welcome to VideoTube</h1>
-          <p className="page-subtitle">Minimalist dark video platform</p>
+          <p className="page-subtitle">A short video viewing app</p>
         </div>
 
         <div className="tabs">
